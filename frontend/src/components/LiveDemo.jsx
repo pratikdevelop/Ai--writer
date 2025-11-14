@@ -1,0 +1,100 @@
+import React from 'react';
+import { demoTemplates, mockAIResponses } from '../data/mock';
+import { Sparkles } from 'lucide-react';
+
+const LiveDemo = () => {
+  const [selectedTemplate, setSelectedTemplate] = React.useState('blog');
+  const [userInput, setUserInput] = React.useState('');
+  const [output, setOutput] = React.useState('');
+  const [isGenerating, setIsGenerating] = React.useState(false);
+
+  const handleGenerate = () => {
+    if (!userInput.trim()) return;
+    
+    setIsGenerating(true);
+    setOutput('');
+    
+    // Simulate AI generation
+    setTimeout(() => {
+      setOutput(mockAIResponses[selectedTemplate]);
+      setIsGenerating(false);
+    }, 1500);
+  };
+
+  return (
+    <section id="demo" className="section">
+      <div className="container">
+        <div className="section-title">
+          <h2 className="heading-1">Try It Yourself</h2>
+          <p className="body-medium" style={{ marginTop: '0.75rem', color: 'var(--text-secondary)' }}>
+            Experience the power of AI writing in real-time
+          </p>
+        </div>
+        
+        <div className="demo-container">
+          <div className="demo-templates">
+            {demoTemplates.map((template) => (
+              <div
+                key={template.id}
+                className={`template-card ${selectedTemplate === template.id ? 'active' : ''}`}
+                onClick={() => setSelectedTemplate(template.id)}
+              >
+                <h3 className="heading-3" style={{ fontSize: '1rem', marginBottom: '0.25rem' }}>
+                  {template.name}
+                </h3>
+                <p className="caption">
+                  {template.description}
+                </p>
+              </div>
+            ))}
+          </div>
+          
+          <div style={{ marginTop: '1.5rem' }}>
+            <label className="body-small" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>
+              What would you like to write about?
+            </label>
+            <input
+              type="text"
+              placeholder="e.g., the benefits of AI in content marketing"
+              value={userInput}
+              onChange={(e) => setUserInput(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleGenerate()}
+            />
+          </div>
+          
+          <button 
+            className="btn-primary" 
+            onClick={handleGenerate}
+            disabled={isGenerating || !userInput.trim()}
+            style={{ 
+              marginTop: '1rem', 
+              width: '100%',
+              opacity: isGenerating || !userInput.trim() ? 0.6 : 1,
+              cursor: isGenerating || !userInput.trim() ? 'not-allowed' : 'pointer'
+            }}
+          >
+            {isGenerating ? (
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <span className="loading"></span>
+                Generating...
+              </span>
+            ) : (
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Sparkles size={16} />
+                Generate Content
+              </span>
+            )}
+          </button>
+          
+          {output && (
+            <div className="demo-output">
+              <p className="body-medium">{output}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default LiveDemo;
