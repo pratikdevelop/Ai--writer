@@ -1,24 +1,38 @@
 import React from 'react';
-import { demoTemplates, mockAIResponses } from '../data/mock';
+import { demoTemplates } from '../data/mock';
 import { Sparkles } from 'lucide-react';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 const LiveDemo = () => {
   const [selectedTemplate, setSelectedTemplate] = React.useState('blog');
   const [userInput, setUserInput] = React.useState('');
   const [output, setOutput] = React.useState('');
   const [isGenerating, setIsGenerating] = React.useState(false);
+  const [error, setError] = React.useState('');
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     if (!userInput.trim()) return;
     
     setIsGenerating(true);
     setOutput('');
+    setError('');
     
-    // Simulate AI generation
-    setTimeout(() => {
-      setOutput(mockAIResponses[selectedTemplate]);
+    try {
+      const response = await axios.post(`${API}/generate`, {
+        template: selectedTemplate,
+        prompt: userInput
+      });
+      
+      setOutput(response.data.content);
+    } catch (err) {
+      console.error('Error generating content:', err);
+      setError('Failed to generate content. Please try again.');
+    } finally {
       setIsGenerating(false);
-    }, 1500);
+    }
   };
 
   return (
