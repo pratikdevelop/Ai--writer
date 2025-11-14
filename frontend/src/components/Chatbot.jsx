@@ -96,10 +96,16 @@ const Chatbot = () => {
               placeholder="Type your question..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+              onKeyPress={(e) => e.key === 'Enter' && !isLoading && handleSend()}
+              disabled={isLoading}
             />
-            <button className="chatbot-send" onClick={handleSend}>
-              <Send size={18} />
+            <button 
+              className="chatbot-send" 
+              onClick={handleSend}
+              disabled={isLoading}
+              style={{ opacity: isLoading ? 0.6 : 1 }}
+            >
+              {isLoading ? <span className="loading" style={{ width: '16px', height: '16px', borderWidth: '2px' }}></span> : <Send size={18} />}
             </button>
           </div>
         </div>
