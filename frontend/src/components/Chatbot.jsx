@@ -1,6 +1,9 @@
 import React from 'react';
 import { MessageCircle, X, Send } from 'lucide-react';
-import { chatbotResponses } from '../data/mock';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 const Chatbot = () => {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -11,6 +14,8 @@ const Chatbot = () => {
     }
   ]);
   const [input, setInput] = React.useState('');
+  const [conversationId, setConversationId] = React.useState(null);
+  const [isLoading, setIsLoading] = React.useState(false);
   const messagesEndRef = React.useRef(null);
 
   const scrollToBottom = () => {
@@ -21,40 +26,35 @@ const Chatbot = () => {
     scrollToBottom();
   }, [messages]);
 
-  const findResponse = (userMessage) => {
-    const lowerMessage = userMessage.toLowerCase();
-    
-    if (lowerMessage.includes('price') || lowerMessage.includes('cost') || lowerMessage.includes('pricing')) {
-      return chatbotResponses.find(r => r.question === 'pricing')?.answer;
-    }
-    if (lowerMessage.includes('how') && (lowerMessage.includes('work') || lowerMessage.includes('use'))) {
-      return chatbotResponses.find(r => r.question === 'how it works')?.answer;
-    }
-    if (lowerMessage.includes('template')) {
-      return chatbotResponses.find(r => r.question === 'templates')?.answer;
-    }
-    if (lowerMessage.includes('quality') || lowerMessage.includes('good') || lowerMessage.includes('accurate')) {
-      return chatbotResponses.find(r => r.question === 'quality')?.answer;
-    }
-    if (lowerMessage.includes('support') || lowerMessage.includes('help') || lowerMessage.includes('contact')) {
-      return chatbotResponses.find(r => r.question === 'support')?.answer;
-    }
-    
-    return 'That\'s a great question! For detailed information, please check our documentation or contact our support team at support@aiwriter.com. You can also ask me about pricing, how it works, templates, quality, or support!';
-  };
-
-  const handleSend = () => {
-    if (!input.trim()) return;
+  const handleSend = async () => {
+    if (!input.trim() || isLoading) return;
     
     const userMessage = input.trim();
-    setMessages([...messages, { type: 'user', text: userMessage }]);
+    setMessages(prev => [...prev, { type: 'user', text: userMessage }]);
     setInput('');
+    setIsLoading(true);
     
-    // Simulate bot response
-    setTimeout(() => {
-      const response = findResponse(userMessage);
-      setMessages(prev => [...prev, { type: 'bot', text: response }]);
-    }, 800);
+    try {
+      const response = await axios.post(`${API}/chat`, {
+        message: userMessage,
+        conversation_id: conversationId
+      });
+      
+      // Store conversation ID for context
+      if (!conversationId) {
+        setConversationId(response.data.conversation_id);
+      }
+      
+      setMessages(prev => [...prev, { type: 'bot', text: response.data.reply }]);
+    } catch (error) {
+      console.error('Error sending message:', error);
+      setMessages(prev => [...prev, { 
+        type: 'bot', 
+        text: 'Sorry, I encountered an error. Please try again.' 
+      }]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
