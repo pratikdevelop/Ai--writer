@@ -100,6 +100,18 @@ const LiveDemo = () => {
             )}
           </button>
           
+          {error && (
+            <div style={{ 
+              marginTop: '1rem', 
+              padding: '1rem', 
+              background: '#fee', 
+              borderRadius: '0.5rem',
+              color: '#c33'
+            }}>
+              <p className="body-small">{error}</p>
+            </div>
+          )}
+          
           {output && (
             <div className="demo-output">
               <p className="body-medium">{output}</p>
